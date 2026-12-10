@@ -3,7 +3,8 @@
 -- jamais lisibles directement par la clé publique, tout passe par les fonctions.
 -- Le code lui-même n'est pas dans ce dépôt : seule son empreinte est en base.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
+create schema if not exists private;
 
 create table if not exists private.suivi_config (
   id int primary key default 1 check (id = 1),
@@ -35,6 +36,8 @@ create table if not exists public.suivi_paies (
   created_at timestamptz not null default now()
 );
 
+create index if not exists suivi_paies_inter_idx on public.suivi_paies(inter_id);
+
 alter table public.suivi_inters enable row level security;
 alter table public.suivi_paies enable row level security;
 revoke all on public.suivi_inters, public.suivi_paies from anon, authenticated;
@@ -42,7 +45,7 @@ revoke all on public.suivi_inters, public.suivi_paies from anon, authenticated;
 create or replace function private.suivi_ok(p_code text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from private.suivi_config
-                 where code_hash = extensions.crypt(p_code, code_hash));
+                 where code_hash = extensions.crypt(upper(p_code), code_hash));
 $$;
 
 create or replace function public.suivi_liste(p_code text) returns jsonb
@@ -112,6 +115,7 @@ begin
   delete from public.suivi_paies where id = p_id;
 end $$;
 
+revoke all on function private.suivi_ok(text) from public, anon, authenticated;
 revoke all on function public.suivi_liste(text), public.suivi_inter_save(text,jsonb),
   public.suivi_inter_delete(text,uuid), public.suivi_paie_save(text,jsonb),
   public.suivi_paie_delete(text,uuid) from public;
@@ -119,6 +123,7 @@ grant execute on function public.suivi_liste(text), public.suivi_inter_save(text
   public.suivi_inter_delete(text,uuid), public.suivi_paie_save(text,jsonb),
   public.suivi_paie_delete(text,uuid) to anon, authenticated;
 
+-- Migration appliquée le 11/12/2026 (suivi_inters).
 -- Code d'accès (à exécuter à part, hors dépôt) :
 -- insert into private.suivi_config (id, code_hash)
 -- values (1, extensions.crypt('LE_CODE', extensions.gen_salt('bf')))
