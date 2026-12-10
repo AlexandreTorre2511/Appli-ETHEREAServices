@@ -64,7 +64,14 @@ main{padding:18px 0}
 .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .s-a_planifier{background:#fff4e0;color:#8a5300}.s-planifie{background:var(--soft);color:var(--navy)}
 .s-terminee{background:#e3f4ea;color:var(--ok)}.s-annulee{background:#f1f2f4;color:var(--mut)}
-.r-facture{background:#fff;border:1px solid var(--line);color:var(--navy)}.r-especes{background:#fff;border:1px solid var(--line);color:var(--mut)}
+.r-facture{background:var(--navy);color:#fff}.r-especes{background:#f4ead2;color:#6b4e00}
+.sec{margin-bottom:22px}
+.sech{display:flex;align-items:center;gap:10px;margin:4px 4px 10px}
+.sech h3{font-size:16px;color:var(--navy);flex:1}
+.sech .cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.sech .dot{width:12px;height:12px;border-radius:4px;flex:none}
+.sec-facture .dot{background:var(--navy)}.sec-especes .dot{background:#c9a227}
+.sec-facture .card{border-left:4px solid var(--navy)}.sec-especes .card{border-left:4px solid #c9a227}
 .f-ok{background:#e3f4ea;color:var(--ok)}.f-no{background:#fde8e6;color:var(--err)}
 .who{font-size:13px;color:var(--mut)}
 .empty{text-align:center;color:var(--mut);padding:36px 16px;background:#fff;border:1px dashed var(--line);border-radius:16px}
@@ -196,7 +203,8 @@ function vInters(){
   let xs=D.inters.filter(F[filt]);
   if(filt==="terminee"||filt==="toutes")xs=xs.slice().reverse();
   return `<div class="chips" role="group" aria-label="Filtrer">${Object.keys(L).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${L[k]} <span style="opacity:.7">${D.inters.filter(F[k]).length}</span></button>`).join("")}</div>
-  ${xs.length?`<div class="list cols">${xs.map(card).join("")}</div>`:`<div class="empty">Aucune inter ici.<br><br><button class="btn sm" data-a="new">Ajouter une inter</button></div>`}`;
+  ${xs.length?["facture","especes"].map(r=>{const ys=xs.filter(i=>i.reglement===r);if(!ys.length)return "";const tot=ys.reduce((s,i)=>s+(Number(i.prix)||0),0);
+    return `<div class="sec sec-${r}"><div class="sech"><span class="dot"></span><h3>${r==="facture"?"Avec facture":"En espèces"}</h3><span class="cnt">${ys.length} inter${ys.length>1?"s":""} · ${eur(tot)}</span></div><div class="list cols">${ys.map(card).join("")}</div></div>`}).join(""):`<div class="empty">Aucune inter ici.<br><br><button class="btn sm" data-a="new">Ajouter une inter</button></div>`}`;
 }
 function vFacture(){
   const af=aFacturer();
