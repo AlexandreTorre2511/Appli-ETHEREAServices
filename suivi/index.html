@@ -148,7 +148,12 @@ main{padding:18px 0}
 const C=window.ETHEREA_CONFIG||{};
 const sb=window.supabase&&C.supabaseUrl?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false}}):null;
 const KEY="etherea-suivi-code";
+const ck=()=>{const m=document.cookie.match(/(?:^|; )etherea_suivi=([^;]*)/);return m?decodeURIComponent(m[1]):""};
+const keep=c=>{try{localStorage.setItem(KEY,c)}catch(e){}try{document.cookie="etherea_suivi="+encodeURIComponent(c)+"; max-age=34560000; path=/; SameSite=Lax; Secure"}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
+const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}document.cookie="etherea_suivi=; max-age=0; path=/; SameSite=Lax; Secure"};
 let code="";try{code=localStorage.getItem(KEY)||""}catch(e){}
+if(!code)code=ck();
+if(code)keep(code);
 let D={inters:[],paies:[],todos:[]},tab="inters",filt="actives",edit=null,busy=false;
 const ST={a_planifier:"À planifier",planifie:"Planifié",terminee:"Terminée",annulee:"Annulée"};
 const RG={facture:"Facture",especes:"Espèces"};
@@ -167,12 +172,12 @@ async function rpc(fn,args){
   return data;
 }
 async function load(){D=await rpc("suivi_liste",{});D.inters=D.inters||[];D.paies=D.paies||[];D.todos=D.todos||[];render()}
-function logout(){code="";try{localStorage.removeItem(KEY)}catch(e){}gate()}
+function logout(){code="";forget();gate()}
 
 function gate(msg){
   $("app").innerHTML=`<div class="gate"><form class="box" id="gf"><img src="../icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Suivi des inters</h1><p style="margin:0;color:var(--mut)">Entre le code d'accès ETHEREA. Il reste enregistré sur ce téléphone.</p><input id="gc" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code d'accès" required><div class="er" id="ge">${esc(msg||"")}</div><button class="btn" type="submit">Ouvrir</button></form></div>`;
   $("gf").addEventListener("submit",async e=>{e.preventDefault();code=$("gc").value.trim().toUpperCase();$("ge").textContent="";
-    try{await load();try{localStorage.setItem(KEY,code)}catch(_){}}catch(err){$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":err.message;code=""}});
+    try{await load();keep(code)}catch(err){$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":err.message;code=""}});
   setTimeout(()=>$("gc")&&$("gc").focus(),50);
 }
 
@@ -303,7 +308,11 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="tdf")return;e.pre
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&edit)closeSheet()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&code&&!edit)load().catch(()=>{})});
 
-if(!code)gate();else load().catch(err=>gate(err.message==="Code invalide"?"":"Connexion impossible : "+err.message));
+function offline(msg){$("app").innerHTML=`<div class="gate"><div class="box"><img src="icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Connexion impossible</h1><p style="margin:0;color:var(--mut)">Le code est bien enregistré sur ce téléphone, inutile de le retaper. Vérifie le réseau puis réessaie.</p><div class="er">${esc(msg||"")}</div><button class="btn" id="retry">Réessayer</button></div></div>`;
+  $("retry").addEventListener("click",start)}
+function start(){if(!code){gate();return}$("app").innerHTML=`<div class="gate"><div class="box"><img src="icon-192.png" alt=""><p style="margin:0;color:var(--mut)">Chargement…</p></div></div>`;
+  load().catch(err=>{if(err.message!=="Code invalide")offline(err.message)})}
+start();
 }
 </script>
 </body>
