@@ -128,3 +128,7 @@ grant execute on function public.suivi_liste(text), public.suivi_inter_save(text
 -- insert into private.suivi_config (id, code_hash)
 -- values (1, extensions.crypt('LE_CODE', extensions.gen_salt('bf')))
 -- on conflict (id) do update set code_hash = excluded.code_hash;
+
+-- Espace To do (migration suivi_todos, 11/12/2026) : table public.suivi_todos
+-- (titre, fait, fait_at), fonctions suivi_todo_save et suivi_todo_delete,
+-- et suivi_liste renvoie aussi les tâches ouvertes et celles faites depuis 30 jours.

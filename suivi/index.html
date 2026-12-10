@@ -32,10 +32,11 @@ header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset
 .kpi b{font:800 clamp(18px,5vw,24px)/1.2 Montserrat,sans-serif;white-space:nowrap}
 .kpi.hot b{color:var(--acc)}
 
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;background:var(--navyd);padding:6px;border-radius:999px;box-shadow:0 10px 30px #0b1a3055;width:min(460px,calc(100% - 24px))}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;background:var(--navyd);padding:6px;border-radius:999px;box-shadow:0 10px 30px #0b1a3055;width:min(520px,calc(100% - 24px))}
 .tabs button{flex:1;border:0;background:none;color:#cfe0f3;border-radius:999px;min-height:48px;font-weight:600;cursor:pointer;position:relative;transition:background .2s,color .2s}
 .tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
-.tabs .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#0f2a4a;font-size:12px;font-weight:700;margin-left:6px;padding:0 6px}
+.tabs .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#0f2a4a;font-size:12px;font-weight:700;margin-left:5px;padding:0 6px}
+@media(max-width:400px){.tabs button{font-size:14px}.tabs .n{position:absolute;top:2px;right:2px;margin:0;min-width:18px;height:18px;font-size:11px;padding:0 5px}}
 
 main{padding:18px 0}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -116,6 +117,10 @@ main{padding:18px 0}
 .gate .er{color:var(--err);font-size:14px;min-height:20px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+.add{display:flex;gap:8px;margin-bottom:14px}
+.add input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+.todo.fait .tx b{color:var(--field);text-decoration:line-through}
+.todo .x{flex:none}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#0f2a4a;font-size:28px;box-shadow:0 8px 24px #0b1a3044;cursor:pointer}
 @media(min-width:760px){.list.cols{grid-template-columns:1fr 1fr}.fab{bottom:24px}}
 @media(max-width:380px){.kpis{gap:6px}.kpi{padding:10px 8px}.two{grid-template-columns:1fr}.pl{grid-template-columns:minmax(0,1fr) 90px 44px}}
@@ -134,7 +139,7 @@ const C=window.ETHEREA_CONFIG||{};
 const sb=window.supabase&&C.supabaseUrl?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false}}):null;
 const KEY="etherea-suivi-code";
 let code="";try{code=localStorage.getItem(KEY)||""}catch(e){}
-let D={inters:[],paies:[]},tab="inters",filt="actives",edit=null,busy=false;
+let D={inters:[],paies:[],todos:[]},tab="inters",filt="actives",edit=null,busy=false;
 const ST={a_planifier:"À planifier",planifie:"Planifié",terminee:"Terminée",annulee:"Annulée"};
 const RG={facture:"Facture",especes:"Espèces"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -151,7 +156,7 @@ async function rpc(fn,args){
   if(error){if(/code invalide/.test(error.message)){logout();throw new Error("Code invalide")}throw new Error(error.message)}
   return data;
 }
-async function load(){D=await rpc("suivi_liste",{});D.inters=D.inters||[];D.paies=D.paies||[];render()}
+async function load(){D=await rpc("suivi_liste",{});D.inters=D.inters||[];D.paies=D.paies||[];D.todos=D.todos||[];render()}
 function logout(){code="";try{localStorage.removeItem(KEY)}catch(e){}gate()}
 
 function gate(msg){
@@ -166,14 +171,14 @@ const aFacturer=()=>D.inters.filter(i=>i.statut==="terminee"&&i.reglement==="fac
 const aVirer=()=>D.paies.filter(p=>!p.vire&&(D.inters.find(i=>i.id===p.inter_id)||{}).statut!=="annulee");
 
 function render(){
-  const af=aFacturer(),av=aVirer();
+  const af=aFacturer(),av=aVirer(),td=D.todos.filter(t=>!t.fait);
   const ca=D.inters.filter(i=>i.statut!=="annulee").reduce((s,i)=>s+(Number(i.prix)||0),0);
   $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Suivi des inters</small></div><div class="sp"></div><button class="ico" data-a="reload" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   <div class="kpis"><div class="kpi ${af.length?"hot":""}"><span>À facturer</span><b>${af.length}</b></div><div class="kpi ${av.length?"hot":""}"><span>À virer</span><b>${eur(av.reduce((s,p)=>s+Number(p.montant),0))}</b></div><div class="kpi"><span>CA des inters</span><b>${eur(ca)}</b></div></div></div></header>
   <main><div class="wrap" id="view"></div></main>
-  <nav class="tabs" role="tablist"><button role="tab" data-t="inters" aria-selected="${tab==="inters"}">Inters</button><button role="tab" data-t="facture" aria-selected="${tab==="facture"}">Facture${af.length?`<span class="n">${af.length}</span>`:""}</button><button role="tab" data-t="paie" aria-selected="${tab==="paie"}">Paie${av.length?`<span class="n">${av.length}</span>`:""}</button></nav>
+  <nav class="tabs" role="tablist"><button role="tab" data-t="inters" aria-selected="${tab==="inters"}">Inters</button><button role="tab" data-t="facture" aria-selected="${tab==="facture"}">Facture${af.length?`<span class="n">${af.length}</span>`:""}</button><button role="tab" data-t="paie" aria-selected="${tab==="paie"}">Paie${av.length?`<span class="n">${av.length}</span>`:""}</button><button role="tab" data-t="todo" aria-selected="${tab==="todo"}">To do${td.length?`<span class="n">${td.length}</span>`:""}</button></nav>
   ${tab==="inters"?'<button class="fab" data-a="new" aria-label="Nouvelle inter">+</button>':""}`;
-  $("view").innerHTML=tab==="inters"?vInters():tab==="facture"?vFacture():vPaie();
+  $("view").innerHTML=tab==="inters"?vInters():tab==="facture"?vFacture():tab==="todo"?vTodo():vPaie();
 }
 
 function card(i){
@@ -212,6 +217,14 @@ function vPaie(){
     ${due?`<div style="padding:10px 16px 14px"><button class="btn sm ghost" style="width:100%" data-a="vireall" data-n="${esc(n)}">Marquer tout comme viré</button></div>`:""}</div>`}).join("")}</div>`;
 }
 
+function vTodo(){
+  const open=D.todos.filter(t=>!t.fait),done=D.todos.filter(t=>t.fait);
+  const row=t=>`<div class="todo ${t.fait?"fait":""}"><button class="ck" role="checkbox" aria-checked="${!!t.fait}" aria-label="Fait : ${esc(t.titre)}" data-a="tdk" data-id="${esc(t.id)}">${tick}</button><div class="tx"><b>${esc(t.titre)}</b></div><button class="x" data-a="tdx" data-id="${esc(t.id)}" aria-label="Supprimer ${esc(t.titre)}">×</button></div>`;
+  return `<div class="bar"><h2>To do</h2></div>
+  <form class="add" id="tdf" autocomplete="off"><input id="tdi" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" maxlength="200"><button class="btn" type="submit">Ajouter</button></form>
+  ${open.length?`<div class="list">${open.map(row).join("")}</div>`:`<div class="empty">Rien à faire pour l'instant.</div>`}
+  ${done.length?`<div class="grp">Faites ces 30 derniers jours</div><div class="list">${done.map(row).join("")}</div>`:""}`;
+}
 function openSheet(i){
   edit=i?JSON.parse(JSON.stringify(i)):{client:"",date:"",prestation:"",prix:"",statut:"a_planifier",reglement:"facture",facture_faite:false,notes:""};
   edit._paies=i?paiesOf(i.id).map(p=>({...p})):[];edit._del=[];
@@ -269,9 +282,13 @@ document.addEventListener("click",async ev=>{
     else if(a==="del"){if(t.dataset.sure){await rpc("suivi_inter_delete",{p_id:edit.id});closeSheet();await load();toast("Inter supprimée")}else{t.dataset.sure="1";t.textContent="Confirmer la suppression"}}
     else if(a==="fact"){const i=D.inters.find(x=>x.id===id);i.facture_faite=!i.facture_faite;render();await rpc("suivi_inter_save",{p:{...i,prix:i.prix??""}});toast(i.facture_faite?"Facture notée comme faite":"Facture remise à faire")}
     else if(a==="vire"){const p=D.paies.find(x=>x.id===id);p.vire=!p.vire;render();await rpc("suivi_paie_save",{p:{...p}});toast(p.vire?"Virement noté":"Virement annulé")}
+    else if(a==="tdk"){const x=D.todos.find(t=>t.id===id);x.fait=!x.fait;render();await rpc("suivi_todo_save",{p:{id:x.id,titre:x.titre,fait:x.fait}});toast(x.fait?"Tâche faite":"Tâche remise à faire")}
+    else if(a==="tdx"){if(t.dataset.sure){D.todos=D.todos.filter(x=>x.id!==id);render();await rpc("suivi_todo_delete",{p_id:id});toast("Tâche supprimée")}else{t.dataset.sure="1";t.textContent="✓";t.setAttribute("aria-label","Confirmer la suppression");setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent="×"}},3000)}}
     else if(a==="vireall"){const ps=D.paies.filter(p=>p.intervenant===t.dataset.n&&!p.vire);ps.forEach(p=>p.vire=true);render();for(const p of ps)await rpc("suivi_paie_save",{p:{...p}});toast("Virements notés")}
   }catch(err){toast(err.message);if(err.message!=="Code invalide")load().catch(()=>{})}
 });
+document.addEventListener("submit",async e=>{if(e.target.id!=="tdf")return;e.preventDefault();const v=$("tdi").value.trim();if(!v)return;
+  try{await rpc("suivi_todo_save",{p:{titre:v,fait:false}});await load();toast("Tâche ajoutée");const i=$("tdi");if(i)i.focus()}catch(err){toast(err.message)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&edit)closeSheet()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&code&&!edit)load().catch(()=>{})});
 
