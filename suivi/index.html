@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#264875">
+<meta name="robots" content="noindex">
+<title>ETHEREA Services - Suivi des inters</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#264875;--navyd:#1b3659;--soft:#eaf0f7;--ink:#181818;--mut:#48515d;--line:#ccd8e6;--field:#8193a9;--acc:#55c7c2;--err:#b42318;--ok:#1f7a4d;--bg:#f6f9fc}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+h1,h2,h3,.mt{font-family:Montserrat,system-ui,sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 1px #ffffff30}
+.brand b{display:block;font:700 16px/1.2 Montserrat,sans-serif}.brand small{opacity:.75;font-size:13px}
+.brand .sp{flex:1}
+.ico{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:#ffffff14;border-radius:14px;padding:12px}
+.kpi span{display:block;font-size:13px;color:#dbe6f3}
+.kpi b{font:800 clamp(18px,5vw,24px)/1.2 Montserrat,sans-serif;white-space:nowrap}
+.kpi.hot b{color:var(--acc)}
+
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;background:var(--navyd);padding:6px;border-radius:999px;box-shadow:0 10px 30px #0b1a3055;width:min(460px,calc(100% - 24px))}
+.tabs button{flex:1;border:0;background:none;color:#cfe0f3;border-radius:999px;min-height:48px;font-weight:600;cursor:pointer;position:relative;transition:background .2s,color .2s}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.tabs .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#0f2a4a;font-size:12px;font-weight:700;margin-left:6px;padding:0 6px}
+
+main{padding:18px 0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-size:20px;color:var(--navy);flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--navy);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn{border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;min-height:48px;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn.danger{background:#fff;color:var(--err);border:1px solid #f0c4bf}
+.btn:disabled{opacity:.5}
+
+.list{display:grid;gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;display:block;transition:transform .15s}
+.card:active{transform:scale(.99)}
+.card .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.card h3{font-size:16px;color:var(--navy);line-height:1.3}
+.card .meta{color:var(--mut);font-size:14px;margin-top:2px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.price{font:700 16px Montserrat,sans-serif;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.s-a_planifier{background:#fff4e0;color:#8a5300}.s-planifie{background:var(--soft);color:var(--navy)}
+.s-terminee{background:#e3f4ea;color:var(--ok)}.s-annulee{background:#f1f2f4;color:var(--mut)}
+.r-facture{background:#fff;border:1px solid var(--line);color:var(--navy)}.r-especes{background:#fff;border:1px solid var(--line);color:var(--mut)}
+.f-ok{background:#e3f4ea;color:var(--ok)}.f-no{background:#fde8e6;color:var(--err)}
+.who{font-size:13px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:36px 16px;background:#fff;border:1px dashed var(--line);border-radius:16px}
+.grp{font:700 14px Montserrat,sans-serif;color:var(--mut);margin:18px 4px 8px}
+
+.todo{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.todo .tx{flex:1}
+.todo .tx b{display:block;color:var(--navy)}
+.todo .tx span{font-size:14px;color:var(--mut)}
+
+.person{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.person .hd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);border-right:3px solid var(--navy)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 15px Montserrat,sans-serif;flex:none}
+.person .hd .tx{flex:1}.person .hd b{display:block}.person .hd span{font-size:13px;color:var(--mut)}
+.person .tot{font:800 18px Montserrat,sans-serif;color:var(--navy);white-space:nowrap}
+.line{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #eef2f7}
+.line:first-of-type{border-top:0}
+.line .tx{flex:1;font-size:14px}.line .tx b{display:block;font-size:15px}
+.line .m{font-weight:700;white-space:nowrap}
+.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--navy);background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ck svg{width:16px;height:16px;opacity:0;transform:scale(.25);transition:opacity .25s cubic-bezier(.2,0,0,1),transform .25s cubic-bezier(.2,0,0,1)}
+.ck[aria-checked=true]{background:var(--navy)}.ck[aria-checked=true] svg{opacity:1;transform:none}
+.line.done .tx{color:var(--field);text-decoration:line-through}
+
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.on{display:block}
+.sheet .bk{position:absolute;inset:0;background:#0b1626aa}
+.sheet .pn{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:#fff;display:flex;flex-direction:column;animation:in .25s cubic-bezier(.2,0,0,1)}
+@keyframes in{from{transform:translateX(24px);opacity:0}}
+.sheet .ph{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:10px}
+.sheet .ph h2{flex:1;font-size:18px}
+.sheet .bd{flex:1;overflow:auto;padding:16px 16px 24px}
+.sheet .ft{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet .ft .btn{flex:1}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mut)}
+.f input,.f select,.f textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
+.f textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;color:var(--navy);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0b1a3022}
+.sw{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:12px;cursor:pointer;font-weight:600;color:var(--navy)}
+.paies{display:grid;gap:8px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}
+.pl input{min-height:44px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--err);cursor:pointer;font-size:20px}
+
+.gate{min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--navy)}
+.gate .box{background:#fff;border-radius:20px;padding:28px 22px;width:min(380px,100%);display:grid;gap:14px;text-align:center}
+.gate img{width:64px;height:64px;border-radius:16px;margin:0 auto}
+.gate input{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;text-align:center;letter-spacing:.15em;text-transform:uppercase}
+.gate .er{color:var(--err);font-size:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#0f2a4a;font-size:28px;box-shadow:0 8px 24px #0b1a3044;cursor:pointer}
+@media(min-width:760px){.list.cols{grid-template-columns:1fr 1fr}.fab{bottom:24px}}
+@media(max-width:380px){.kpis{gap:6px}.kpi{padding:10px 8px}.two{grid-template-columns:1fr}.pl{grid-template-columns:minmax(0,1fr) 90px 44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="bk" data-a="close"></div><div class="pn" id="pn"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const C=window.ETHEREA_CONFIG||{};
+const sb=window.supabase&&C.supabaseUrl?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false}}):null;
+const KEY="etherea-suivi-code";
+let code="";try{code=localStorage.getItem(KEY)||""}catch(e){}
+let D={inters:[],paies:[]},tab="inters",filt="actives",edit=null,busy=false;
+const ST={a_planifier:"À planifier",planifie:"Planifié",terminee:"Terminée",annulee:"Annulée"};
+const RG={facture:"Facture",especes:"Espèces"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(Number(n)||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2});
+const dfr=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}):"Sans date";
+const tick='<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400)};
+const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+
+async function rpc(fn,args){
+  if(!sb)throw new Error("Connexion à la base non configurée");
+  const {data,error}=await sb.rpc(fn,{p_code:code,...args});
+  if(error){if(/code invalide/.test(error.message)){logout();throw new Error("Code invalide")}throw new Error(error.message)}
+  return data;
+}
+async function load(){D=await rpc("suivi_liste",{});D.inters=D.inters||[];D.paies=D.paies||[];render()}
+function logout(){code="";try{localStorage.removeItem(KEY)}catch(e){}gate()}
+
+function gate(msg){
+  $("app").innerHTML=`<div class="gate"><form class="box" id="gf"><img src="../icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Suivi des inters</h1><p style="margin:0;color:var(--mut)">Entre le code d'accès ETHEREA. Il reste enregistré sur ce téléphone.</p><input id="gc" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code d'accès" required><div class="er" id="ge">${esc(msg||"")}</div><button class="btn" type="submit">Ouvrir</button></form></div>`;
+  $("gf").addEventListener("submit",async e=>{e.preventDefault();code=$("gc").value.trim().toUpperCase();$("ge").textContent="";
+    try{await load();try{localStorage.setItem(KEY,code)}catch(_){}}catch(err){$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":err.message;code=""}});
+  setTimeout(()=>$("gc")&&$("gc").focus(),50);
+}
+
+const paiesOf=id=>D.paies.filter(p=>p.inter_id===id);
+const aFacturer=()=>D.inters.filter(i=>i.statut==="terminee"&&i.reglement==="facture"&&!i.facture_faite);
+const aVirer=()=>D.paies.filter(p=>!p.vire&&(D.inters.find(i=>i.id===p.inter_id)||{}).statut!=="annulee");
+
+function render(){
+  const af=aFacturer(),av=aVirer();
+  const ca=D.inters.filter(i=>i.statut!=="annulee").reduce((s,i)=>s+(Number(i.prix)||0),0);
+  $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Suivi des inters</small></div><div class="sp"></div><button class="ico" data-a="reload" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+  <div class="kpis"><div class="kpi ${af.length?"hot":""}"><span>À facturer</span><b>${af.length}</b></div><div class="kpi ${av.length?"hot":""}"><span>À virer</span><b>${eur(av.reduce((s,p)=>s+Number(p.montant),0))}</b></div><div class="kpi"><span>CA des inters</span><b>${eur(ca)}</b></div></div></div></header>
+  <main><div class="wrap" id="view"></div></main>
+  <nav class="tabs" role="tablist"><button role="tab" data-t="inters" aria-selected="${tab==="inters"}">Inters</button><button role="tab" data-t="facture" aria-selected="${tab==="facture"}">Facture${af.length?`<span class="n">${af.length}</span>`:""}</button><button role="tab" data-t="paie" aria-selected="${tab==="paie"}">Paie${av.length?`<span class="n">${av.length}</span>`:""}</button></nav>
+  ${tab==="inters"?'<button class="fab" data-a="new" aria-label="Nouvelle inter">+</button>':""}`;
+  $("view").innerHTML=tab==="inters"?vInters():tab==="facture"?vFacture():vPaie();
+}
+
+function card(i){
+  const ps=paiesOf(i.id);
+  return `<button class="card" data-a="open" data-id="${esc(i.id)}"><div class="top"><div><h3>${esc(i.client)}</h3><div class="meta">${esc(dfr(i.date))}${i.prestation?" · "+esc(i.prestation):""}</div></div><span class="price">${i.prix!=null?eur(i.prix):"Prix ?"}</span></div>
+  <div class="row"><span class="pill s-${esc(i.statut)}">${ST[i.statut]||""}</span><span class="pill r-${esc(i.reglement)}">${RG[i.reglement]||""}</span>${i.reglement==="facture"&&i.statut==="terminee"?`<span class="pill ${i.facture_faite?"f-ok":"f-no"}">${i.facture_faite?"Facture faite":"Facture à faire"}</span>`:""}</div>
+  ${ps.length?`<div class="who" style="margin-top:8px">${ps.map(p=>esc(p.intervenant)+" "+eur(p.montant)).join(", ")}</div>`:""}</button>`;
+}
+function vInters(){
+  const F={actives:i=>i.statut==="a_planifier"||i.statut==="planifie",a_planifier:i=>i.statut==="a_planifier",planifie:i=>i.statut==="planifie",terminee:i=>i.statut==="terminee",annulee:i=>i.statut==="annulee",toutes:()=>true};
+  const L={actives:"À venir",a_planifier:"À planifier",planifie:"Planifiées",terminee:"Terminées",annulee:"Annulées",toutes:"Toutes"};
+  let xs=D.inters.filter(F[filt]);
+  if(filt==="terminee"||filt==="toutes")xs=xs.slice().reverse();
+  return `<div class="chips" role="group" aria-label="Filtrer">${Object.keys(L).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${L[k]} <span style="opacity:.7">${D.inters.filter(F[k]).length}</span></button>`).join("")}</div>
+  ${xs.length?`<div class="list cols">${xs.map(card).join("")}</div>`:`<div class="empty">Aucune inter ici.<br><br><button class="btn sm" data-a="new">Ajouter une inter</button></div>`}`;
+}
+function vFacture(){
+  const af=aFacturer();
+  const faites=D.inters.filter(i=>i.statut==="terminee"&&i.reglement==="facture"&&i.facture_faite).slice(-10).reverse();
+  const esp=D.inters.filter(i=>i.statut==="terminee"&&i.reglement==="especes").slice(-10).reverse();
+  const row=(i,done)=>`<div class="todo"><button class="ck" role="checkbox" aria-checked="${!!done}" aria-label="Facture faite pour ${esc(i.client)}" data-a="fact" data-id="${esc(i.id)}">${tick}</button><div class="tx"><b>${esc(i.client)}</b><span>${esc(dfr(i.date))}${i.prestation?" · "+esc(i.prestation):""}</span></div><span class="price">${i.prix!=null?eur(i.prix):"Prix ?"}</span></div>`;
+  return `<div class="bar"><h2>À facturer par Manon</h2></div>
+  ${af.length?`<div class="list">${af.map(i=>row(i,false)).join("")}</div>`:`<div class="empty">Tout est facturé.</div>`}
+  ${faites.length?`<div class="grp">Factures faites récemment</div><div class="list">${faites.map(i=>row(i,true)).join("")}</div>`:""}
+  ${esp.length?`<div class="grp">Réglées en espèces, sans facture</div><div class="list">${esp.map(i=>`<div class="todo"><div class="tx"><b>${esc(i.client)}</b><span>${esc(dfr(i.date))}</span></div><span class="price">${i.prix!=null?eur(i.prix):""}</span></div>`).join("")}</div>`:""}`;
+}
+function vPaie(){
+  const live=D.paies.filter(p=>(D.inters.find(i=>i.id===p.inter_id)||{}).statut!=="annulee");
+  const by={};live.forEach(p=>{(by[p.intervenant]=by[p.intervenant]||[]).push(p)});
+  const names=Object.keys(by).sort((a,b)=>by[b].filter(p=>!p.vire).length-by[a].filter(p=>!p.vire).length||a.localeCompare(b));
+  if(!names.length)return `<div class="bar"><h2>Paie des sous-traitants</h2></div><div class="empty">Aucune paie saisie. Ajoute les intervenants et leur montant dans une inter.</div>`;
+  return `<div class="bar"><h2>Paie des sous-traitants</h2></div><div class="list cols">${names.map(n=>{
+    const ps=by[n].slice().sort((a,b)=>a.vire-b.vire);const due=ps.filter(p=>!p.vire).reduce((s,p)=>s+Number(p.montant),0);
+    return `<div class="person"><div class="hd"><div class="av">${esc(ini(n))}</div><div class="tx"><b>${esc(n)}</b><span>${due?"Reste à virer":"Tout est viré"}</span></div><span class="tot">${eur(due)}</span></div>
+    ${ps.map(p=>{const i=D.inters.find(x=>x.id===p.inter_id)||{};return `<div class="line ${p.vire?"done":""}"><button class="ck" role="checkbox" aria-checked="${!!p.vire}" aria-label="Virement fait" data-a="vire" data-id="${esc(p.id)}">${tick}</button><div class="tx"><b>${esc(i.client||"")}</b>${esc(dfr(i.date))}</div><span class="m">${eur(p.montant)}</span></div>`}).join("")}
+    ${due?`<div style="padding:10px 16px 14px"><button class="btn sm ghost" style="width:100%" data-a="vireall" data-n="${esc(n)}">Marquer tout comme viré</button></div>`:""}</div>`}).join("")}</div>`;
+}
+
+function openSheet(i){
+  edit=i?JSON.parse(JSON.stringify(i)):{client:"",date:"",prestation:"",prix:"",statut:"a_planifier",reglement:"facture",facture_faite:false,notes:""};
+  edit._paies=i?paiesOf(i.id).map(p=>({...p})):[];edit._del=[];
+  drawSheet();$("sheet").classList.add("on");document.body.style.overflow="hidden";
+  setTimeout(()=>{const f=$("fc");if(f&&!i)f.focus()},60);
+}
+function drawSheet(){
+  const e=edit,names=[...new Set(D.paies.map(p=>p.intervenant))].sort();
+  $("pn").innerHTML=`<div class="ph"><button class="ico" data-a="close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="sht">${e.id?"Modifier l'inter":"Nouvelle inter"}</h2></div>
+  <div class="bd"><form class="f" id="ff" autocomplete="off">
+   <label>Client<input id="fc" name="client" required value="${esc(e.client)}" placeholder="Ex. Villa Assinie"></label>
+   <div class="two"><label>Date<input type="date" name="date" value="${esc(e.date||"")}"></label><label>Prix HT (€)<input name="prix" inputmode="decimal" value="${e.prix??""}" placeholder="0"></label></div>
+   <label>Prestation<input name="prestation" value="${esc(e.prestation)}" placeholder="Ex. Dératisation"></label>
+   <div><div class="mt" style="font-size:14px;color:var(--mut);margin-bottom:6px">Statut</div><div class="seg" data-k="statut">${Object.entries(ST).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${e.statut===k}">${v}</button>`).join("")}</div></div>
+   <div><div class="mt" style="font-size:14px;color:var(--mut);margin-bottom:6px">Règlement</div><div class="seg" data-k="reglement">${Object.entries(RG).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${e.reglement===k}">${v}</button>`).join("")}</div></div>
+   ${e.reglement==="facture"?`<div class="sw" data-a="tgfact"><span class="ck" role="checkbox" aria-checked="${!!e.facture_faite}">${tick}</span>Facture faite par Manon</div>`:""}
+   <div><div class="mt" style="font-size:14px;color:var(--mut);margin-bottom:6px">Intervenants et paie</div><div class="paies">${e._paies.map((p,k)=>`<div class="pl"><input list="noms" data-p="${k}" data-f="intervenant" value="${esc(p.intervenant)}" placeholder="Nom" aria-label="Intervenant"><input data-p="${k}" data-f="montant" inputmode="decimal" value="${p.montant??""}" placeholder="€" aria-label="Montant"><button type="button" class="x" data-a="rmp" data-k="${k}" aria-label="Retirer">×</button></div>`).join("")}
+   <button type="button" class="btn sm ghost" data-a="addp">Ajouter un intervenant</button></div><datalist id="noms">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
+   <label>Notes<textarea name="notes" placeholder="Adresse, accès, contact…">${esc(e.notes)}</textarea></label>
+   ${e.id?`<button type="button" class="btn danger" data-a="del">Supprimer l'inter</button>`:""}
+  </form></div>
+  <div class="ft"><button class="btn ghost" data-a="close">Annuler</button><button class="btn" data-a="save">Enregistrer</button></div>`;
+}
+function readForm(){const f=$("ff");if(!f)return;const fd=new FormData(f);["client","date","prestation","prix","notes"].forEach(k=>edit[k]=fd.get(k)??"");
+  document.querySelectorAll("#ff [data-p]").forEach(el=>{edit._paies[+el.dataset.p][el.dataset.f]=el.value})}
+function closeSheet(){$("sheet").classList.remove("on");document.body.style.overflow="";edit=null}
+const num=v=>{v=String(v??"").replace(/\s/g,"").replace(",",".");return v===""?"":v};
+
+async function save(){
+  readForm();if(!edit.client.trim()){toast("Indique le client");$("fc").focus();return}
+  if(busy)return;busy=true;
+  try{
+    const id=await rpc("suivi_inter_save",{p:{id:edit.id||"",client:edit.client.trim(),date:edit.date,prestation:edit.prestation.trim(),prix:num(edit.prix),statut:edit.statut,reglement:edit.reglement,facture_faite:edit.reglement==="facture"&&edit.facture_faite,notes:edit.notes}});
+    for(const pid of edit._del)await rpc("suivi_paie_delete",{p_id:pid});
+    for(const p of edit._paies){if(!String(p.intervenant).trim())continue;await rpc("suivi_paie_save",{p:{id:p.id||"",inter_id:id,intervenant:p.intervenant.trim(),montant:num(p.montant),vire:!!p.vire}})}
+    closeSheet();await load();toast("Inter enregistrée");
+  }catch(err){toast(err.message)}finally{busy=false}
+}
+
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("[data-a],[data-t],[data-f],.seg button");if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;render();scrollTo(0,0);return}
+  if(t.dataset.f&&t.classList.contains("chip")){filt=t.dataset.f;render();return}
+  if(t.parentElement&&t.parentElement.classList.contains("seg")){readForm();edit[t.parentElement.dataset.k]=t.dataset.v;drawSheet();return}
+  const a=t.dataset.a,id=t.dataset.id;
+  try{
+    if(a==="new")openSheet(null);
+    else if(a==="open")openSheet(D.inters.find(i=>i.id===id));
+    else if(a==="close")closeSheet();
+    else if(a==="save")save();
+    else if(a==="reload"){await load();toast("À jour")}
+    else if(a==="addp"){readForm();edit._paies.push({intervenant:"",montant:"",vire:false});drawSheet();const xs=document.querySelectorAll('#ff [data-f="intervenant"]');xs[xs.length-1].focus()}
+    else if(a==="rmp"){readForm();const p=edit._paies.splice(+t.dataset.k,1)[0];if(p&&p.id)edit._del.push(p.id);drawSheet()}
+    else if(a==="tgfact"){readForm();edit.facture_faite=!edit.facture_faite;drawSheet()}
+    else if(a==="del"){if(t.dataset.sure){await rpc("suivi_inter_delete",{p_id:edit.id});closeSheet();await load();toast("Inter supprimée")}else{t.dataset.sure="1";t.textContent="Confirmer la suppression"}}
+    else if(a==="fact"){const i=D.inters.find(x=>x.id===id);i.facture_faite=!i.facture_faite;render();await rpc("suivi_inter_save",{p:{...i,prix:i.prix??""}});toast(i.facture_faite?"Facture notée comme faite":"Facture remise à faire")}
+    else if(a==="vire"){const p=D.paies.find(x=>x.id===id);p.vire=!p.vire;render();await rpc("suivi_paie_save",{p:{...p}});toast(p.vire?"Virement noté":"Virement annulé")}
+    else if(a==="vireall"){const ps=D.paies.filter(p=>p.intervenant===t.dataset.n&&!p.vire);ps.forEach(p=>p.vire=true);render();for(const p of ps)await rpc("suivi_paie_save",{p:{...p}});toast("Virements notés")}
+  }catch(err){toast(err.message);if(err.message!=="Code invalide")load().catch(()=>{})}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&edit)closeSheet()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&code&&!edit)load().catch(()=>{})});
+
+if(!code)gate();else load().catch(err=>gate(err.message==="Code invalide"?"":"Connexion impossible : "+err.message));
+}
+</script>
+</body>
+</html>
