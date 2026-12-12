@@ -104,12 +104,12 @@ async function load(){
   if(!sb)throw new Error("Connexion à la base non configurée");
   const {data,error}=await sb.rpc("suivi_tech_liste",{p_code:code});
   if(error){if(/code invalide/.test(error.message)){code="";forget();gate("Ce code n'est plus valable.");throw new Error("Code invalide")}throw new Error(error.message)}
-  L=(data&&data.inters)||[];lock=!!(data&&data.moi);if(lock){moi=data.moi;try{localStorage.setItem(KME,moi)}catch(_){}}stamp=new Date();render();
+  L=Array.isArray(data)?data:((data&&data.inters)||[]);lock=!!(data&&data.moi);if(lock){moi=data.moi;try{localStorage.setItem(KME,moi)}catch(_){}}stamp=new Date();render();
 }
 function gate(msg){
   $("app").innerHTML=`<div class="gate"><form class="box" id="gf"><img src="../suivi/icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Planning techniciens</h1><p style="margin:0;color:var(--mut)">Entre ton code technicien personnel. Il reste enregistré sur ce téléphone.</p><input id="gc" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code technicien" required><div class="er" id="ge">${esc(msg||"")}</div><button class="btn" type="submit" style="min-height:48px">Ouvrir</button></form></div>`;
   $("gf").addEventListener("submit",async e=>{e.preventDefault();code=$("gc").value.trim().toUpperCase();$("ge").textContent="";
-    try{await load();keep(code)}catch(err){if($("ge"))$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":err.message;code=""}});
+    try{await load();keep(code)}catch(err){if($("ge"))$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":"Erreur de chargement. Ferme la page et rouvre-la.";code=""}});
   setTimeout(()=>$("gc")&&$("gc").focus(),50);
 }
 function offline(msg){$("app").innerHTML=`<div class="gate"><div class="box"><img src="../suivi/icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Connexion impossible</h1><p style="margin:0;color:var(--mut)">Le code est bien enregistré, inutile de le retaper. Vérifie le réseau puis réessaie.</p><div class="er">${esc(msg||"")}</div><button class="btn" id="retry" style="min-height:48px">Réessayer</button></div></div>`;$("retry").addEventListener("click",start)}
