@@ -188,7 +188,7 @@ const aVirer=()=>D.paies.filter(p=>!p.vire&&(D.inters.find(i=>i.id===p.inter_id)
 function render(){
   const af=aFacturer(),av=aVirer(),td=D.todos.filter(t=>!t.fait);
   const ca=D.inters.filter(i=>i.statut!=="annulee").reduce((s,i)=>s+(Number(i.prix)||0),0);
-  $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Suivi des inters</small></div><div class="sp"></div><button class="ico" data-a="reload" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+  $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Suivi des inters</small></div><div class="sp"></div><button class="ico" data-a="codes" aria-label="Codes techniciens" style="margin-right:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg></button><button class="ico" data-a="reload" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   <div class="kpis"><div class="kpi ${af.length?"hot":""}"><span>À facturer</span><b>${af.length}</b></div><div class="kpi ${av.length?"hot":""}"><span>À virer</span><b>${eur(av.reduce((s,p)=>s+Number(p.montant),0))}</b></div><div class="kpi"><span>CA des inters</span><b>${eur(ca)}</b></div></div></div></header>
   <main><div class="wrap" id="view"></div></main>
   <nav class="tabs" role="tablist"><button role="tab" data-t="inters" aria-selected="${tab==="inters"}">Inters</button><button role="tab" data-t="facture" aria-selected="${tab==="facture"}">Facture${af.length?`<span class="n">${af.length}</span>`:""}</button><button role="tab" data-t="paie" aria-selected="${tab==="paie"}">Paie${av.length?`<span class="n">${av.length}</span>`:""}</button><button role="tab" data-t="todo" aria-selected="${tab==="todo"}">To do${td.length?`<span class="n">${td.length}</span>`:""}</button></nav>
@@ -240,6 +240,17 @@ function vTodo(){
   <form class="add" id="tdf" autocomplete="off"><input id="tdi" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" maxlength="200"><button class="btn" type="submit">Ajouter</button></form>
   ${open.length?`<div class="list">${open.map(row).join("")}</div>`:`<div class="empty">Rien à faire pour l'instant.</div>`}
   ${done.length?`<div class="grp">Faites ces 30 derniers jours</div><div class="list">${done.map(row).join("")}</div>`:""}`;
+}
+async function openCodes(){
+  const T=await rpc("suivi_techs_liste",{})||[];
+  const url=location.href.replace(/suivi\/.*$/,"tech/");
+  $("pn").innerHTML=`<div class="ph"><button class="ico" data-a="close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="sht">Codes techniciens</h2></div>
+  <div class="bd"><p style="margin:0 0 14px;color:var(--mut);font-size:14px">Chaque technicien a son propre code. Il voit les inters sans aucun montant, et l'app le reconnaît directement. Lien de l'app : <b style="overflow-wrap:anywhere">${esc(url)}</b></p>
+  <div class="list">${T.map(x=>`<div class="person"><div class="hd" style="border-right:0"><div class="av">${esc(ini(x.nom))}</div><div class="tx"><b>${esc(x.nom)}</b><span style="font:700 18px/1.4 Montserrat,sans-serif;letter-spacing:.12em;color:var(--navy)">${esc(x.code)}</span></div>
+   <button class="btn sm" data-a="cpy" data-v="${esc("Planning ETHEREA : "+url+"\nTon code : "+x.code)}">Copier</button></div>
+   <div style="display:flex;gap:8px;padding:10px 16px 14px"><button class="btn sm ghost" style="flex:1" data-a="regen" data-n="${esc(x.nom)}">Nouveau code</button><button class="btn sm danger" style="flex:1" data-a="tsup" data-n="${esc(x.nom)}">Retirer l'accès</button></div></div>`).join("")||`<div class="empty">Aucun technicien.</div>`}</div>
+  <form class="f" id="tcf" style="margin-top:18px" autocomplete="off"><label>Ajouter un technicien<input id="tcn" placeholder="Prénom, comme dans les inters" maxlength="60"></label><button class="btn" type="submit">Créer son code</button></form></div>`;
+  $("sheet").classList.add("on");document.body.style.overflow="hidden";edit={codes:true};
 }
 function openSheet(i){
   edit=i?JSON.parse(JSON.stringify(i)):{client:"",date:"",prestation:"",prix:"",statut:"a_planifier",reglement:"facture",facture_faite:false,notes:""};
@@ -300,9 +311,15 @@ document.addEventListener("click",async ev=>{
     else if(a==="vire"){const p=D.paies.find(x=>x.id===id);p.vire=!p.vire;render();await rpc("suivi_paie_save",{p:{...p}});toast(p.vire?"Virement noté":"Virement annulé")}
     else if(a==="tdk"){const x=D.todos.find(t=>t.id===id);x.fait=!x.fait;render();await rpc("suivi_todo_save",{p:{id:x.id,titre:x.titre,fait:x.fait}});toast(x.fait?"Tâche faite":"Tâche remise à faire")}
     else if(a==="tdx"){if(t.dataset.sure){D.todos=D.todos.filter(x=>x.id!==id);render();await rpc("suivi_todo_delete",{p_id:id});toast("Tâche supprimée")}else{t.dataset.sure="1";t.textContent="✓";t.setAttribute("aria-label","Confirmer la suppression");setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent="×"}},3000)}}
+    else if(a==="codes")openCodes();
+    else if(a==="cpy"){try{await navigator.clipboard.writeText(t.dataset.v);toast("Copié")}catch(_){toast("Copie impossible, recopie le code à la main")}}
+    else if(a==="regen"){if(t.dataset.sure){await rpc("suivi_tech_code",{p_nom:t.dataset.n});await openCodes();toast("Nouveau code créé, l'ancien ne marche plus")}else{t.dataset.sure="1";t.textContent="Confirmer"}}
+    else if(a==="tsup"){if(t.dataset.sure){await rpc("suivi_tech_suppr",{p_nom:t.dataset.n});await openCodes();toast("Accès retiré")}else{t.dataset.sure="1";t.textContent="Confirmer"}}
     else if(a==="vireall"){const ps=D.paies.filter(p=>p.intervenant===t.dataset.n&&!p.vire);ps.forEach(p=>p.vire=true);render();for(const p of ps)await rpc("suivi_paie_save",{p:{...p}});toast("Virements notés")}
   }catch(err){toast(err.message);if(err.message!=="Code invalide")load().catch(()=>{})}
 });
+document.addEventListener("submit",async e=>{if(e.target.id!=="tcf")return;e.preventDefault();const v=$("tcn").value.trim();if(!v)return;
+  try{await rpc("suivi_tech_code",{p_nom:v});await openCodes();toast("Code créé pour "+v)}catch(err){toast(err.message)}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="tdf")return;e.preventDefault();const v=$("tdi").value.trim();if(!v)return;
   try{await rpc("suivi_todo_save",{p:{titre:v,fait:false}});await load();toast("Tâche ajoutée");const i=$("tdi");if(i)i.focus()}catch(err){toast(err.message)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&edit)closeSheet()});

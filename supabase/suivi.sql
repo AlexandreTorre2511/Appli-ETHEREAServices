@@ -137,3 +137,8 @@ grant execute on function public.suivi_liste(text), public.suivi_inter_save(text
 -- (code technicien distinct), private.suivi_tech_ok et public.suivi_tech_liste, qui ne renvoie
 -- que client, date, prestation, statut, notes et noms de l'équipe. Aucun prix, règlement,
 -- facture ni montant. Le code technicien n'ouvre pas l'app de gestion.
+
+-- Codes par technicien (migration suivi_tech_codes, 12/12/2026) : table private.suivi_techs
+-- (nom, code), le code commun technicien est désactivé. suivi_tech_liste renvoie {moi, inters}.
+-- Gestion depuis l'app de suivi : suivi_techs_liste, suivi_tech_code (création ou nouveau code),
+-- suivi_tech_suppr. Ces trois fonctions exigent le code de gestion.

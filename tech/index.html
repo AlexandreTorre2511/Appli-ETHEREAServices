@@ -29,6 +29,7 @@ header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset
 .brand .sp{flex:1}
 .ico{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer}
 .me{margin-top:16px;display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:10px 12px}
+.av2{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#0f2a4a;display:grid;place-items:center;font:700 14px Montserrat,sans-serif;flex:none}
 .me label{font-size:14px;color:#dbe6f3;flex:none}
 .me select{flex:1;min-height:44px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:var(--navy);font-weight:600;font-size:16px}
 .today{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -87,7 +88,7 @@ const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}document.cookie="et
 let code="";try{code=localStorage.getItem(KEY)||""}catch(e){}
 if(!code)code=ck();if(code)keep(code);
 let moi="";try{moi=localStorage.getItem(KME)||""}catch(e){}
-let L=[],filt="avenir",stamp=null;
+let L=[],filt="mes",stamp=null,lock=false;
 const ST={a_planifier:"À planifier",planifie:"Planifiée",terminee:"Terminée"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -95,17 +96,18 @@ const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2)
 const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
 const today=iso(new Date()),tomorrow=iso(new Date(Date.now()+864e5));
 const dlabel=d=>d===today?"Aujourd'hui":d===tomorrow?"Demain":new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-const same=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+const norm=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+const same=(a,b)=>norm(a)===norm(b);
 const mine=i=>moi&&(i.equipe||[]).some(n=>same(n,moi));
 
 async function load(){
   if(!sb)throw new Error("Connexion à la base non configurée");
   const {data,error}=await sb.rpc("suivi_tech_liste",{p_code:code});
   if(error){if(/code invalide/.test(error.message)){code="";forget();gate("Ce code n'est plus valable.");throw new Error("Code invalide")}throw new Error(error.message)}
-  L=data||[];stamp=new Date();render();
+  L=(data&&data.inters)||[];lock=!!(data&&data.moi);if(lock){moi=data.moi;try{localStorage.setItem(KME,moi)}catch(_){}}stamp=new Date();render();
 }
 function gate(msg){
-  $("app").innerHTML=`<div class="gate"><form class="box" id="gf"><img src="../suivi/icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Planning techniciens</h1><p style="margin:0;color:var(--mut)">Entre le code technicien ETHEREA. Il reste enregistré sur ce téléphone.</p><input id="gc" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code technicien" required><div class="er" id="ge">${esc(msg||"")}</div><button class="btn" type="submit" style="min-height:48px">Ouvrir</button></form></div>`;
+  $("app").innerHTML=`<div class="gate"><form class="box" id="gf"><img src="../suivi/icon-192.png" alt=""><h1 style="font-size:20px;color:var(--navy)">Planning techniciens</h1><p style="margin:0;color:var(--mut)">Entre ton code technicien personnel. Il reste enregistré sur ce téléphone.</p><input id="gc" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code technicien" required><div class="er" id="ge">${esc(msg||"")}</div><button class="btn" type="submit" style="min-height:48px">Ouvrir</button></form></div>`;
   $("gf").addEventListener("submit",async e=>{e.preventDefault();code=$("gc").value.trim().toUpperCase();$("ge").textContent="";
     try{await load();keep(code)}catch(err){if($("ge"))$("ge").textContent=err.message==="Code invalide"?"Ce code n'est pas le bon.":err.message;code=""}});
   setTimeout(()=>$("gc")&&$("gc").focus(),50);
@@ -133,11 +135,11 @@ function render(){
   const body=xs.length?groups.map(g=>`<div class="day ${g.k===today?"now":""}">${g.k?esc(dlabel(g.k)):"Date à fixer"}${g.k&&g.k<today&&filt!=="terminees"?" <small>passée</small>":""}</div><div class="list">${g.items.map(card).join("")}</div>`).join("")
     :`<div class="empty">${filt==="mes"?"Aucune inter prévue pour toi pour l'instant.":"Aucune inter ici."}</div>`;
   $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../suivi/icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Planning techniciens</small></div><div class="sp"></div><button class="ico" id="rl" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
-  <div class="me"><label for="me">Je suis</label><select id="me"><option value="">Choisir mon nom</option>${names.map(n=>`<option ${same(n,moi)?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+  ${lock?`<div class="me"><span class="av2">${esc(ini(moi))}</span><b style="font:700 17px Montserrat,sans-serif">Bonjour ${esc(moi)}</b></div>`:`<div class="me"><label for="me">Je suis</label><select id="me"><option value="">Choisir mon nom</option>${names.map(n=>`<option ${same(n,moi)?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`}
   <div class="today"><div class="k ${nToday?"hot":""}"><span>Inters aujourd'hui</span><b>${nToday}</b></div><div class="k ${nMe?"hot":""}"><span>${moi?"Mes inters à venir":"Planifiées"}</span><b>${moi?nMe:L.filter(F.avenir).length}</b></div></div></div></header>
   <main><div class="wrap"><div class="chips" role="group" aria-label="Filtrer">${keys.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${LB[k]} <span style="opacity:.7">${L.filter(F[k]).length}</span></button>`).join("")}</div>${body}
   <p class="upd">Mis à jour à ${stamp?stamp.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):""}. Pour toute modification, contacte le bureau.</p></div></main>`;
-  $("me").addEventListener("change",e=>{moi=e.target.value;try{localStorage.setItem(KME,moi)}catch(_){}filt=moi?"mes":"avenir";render()});
+  if($("me"))$("me").addEventListener("change",e=>{moi=e.target.value;try{localStorage.setItem(KME,moi)}catch(_){}filt=moi?"mes":"avenir";render()});
   $("rl").addEventListener("click",()=>load().catch(()=>{}));
 }
 document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){filt=c.dataset.f;render()}});
