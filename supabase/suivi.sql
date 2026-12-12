@@ -142,3 +142,6 @@ grant execute on function public.suivi_liste(text), public.suivi_inter_save(text
 -- (nom, code), le code commun technicien est désactivé. suivi_tech_liste renvoie {moi, inters}.
 -- Gestion depuis l'app de suivi : suivi_techs_liste, suivi_tech_code (création ou nouveau code),
 -- suivi_tech_suppr. Ces trois fonctions exigent le code de gestion.
+
+-- Migration suivi_tech_mes_inters (12/12/2026) : avec un code technicien, suivi_tech_liste ne
+-- renvoie que les inters où ce technicien est affecté (nom comparé sans accents ni casse).

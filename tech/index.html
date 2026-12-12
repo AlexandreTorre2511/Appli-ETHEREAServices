@@ -98,7 +98,7 @@ const today=iso(new Date()),tomorrow=iso(new Date(Date.now()+864e5));
 const dlabel=d=>d===today?"Aujourd'hui":d===tomorrow?"Demain":new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const norm=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
 const same=(a,b)=>norm(a)===norm(b);
-const mine=i=>moi&&(i.equipe||[]).some(n=>same(n,moi));
+const mine=i=>lock||(moi&&(i.equipe||[]).some(n=>same(n,moi)));
 
 async function load(){
   if(!sb)throw new Error("Connexion à la base non configurée");
@@ -126,14 +126,14 @@ function render(){
   if(moi&&!names.some(n=>same(n,moi)))names.push(moi);
   const F={avenir:i=>i.statut==="planifie",mes:i=>mine(i)&&i.statut!=="terminee",aplanifier:i=>i.statut==="a_planifier",terminees:i=>i.statut==="terminee"};
   const LB={avenir:"Planifiées",mes:"Mes inters",aplanifier:"À planifier",terminees:"Terminées (7 j)"};
-  const keys=moi?["mes","avenir","aplanifier","terminees"]:["avenir","aplanifier","terminees"];
+  const keys=lock?["mes","terminees"]:moi?["mes","avenir","aplanifier","terminees"]:["avenir","aplanifier","terminees"];
   if(!keys.includes(filt))filt=keys[0];
   let xs=L.filter(F[filt]).slice().sort((a,b)=>(a.date||"9999")<(b.date||"9999")?-1:(a.date||"9999")>(b.date||"9999")?1:0);if(filt==="terminees")xs=xs.slice().reverse();
   const nToday=L.filter(i=>i.statut==="planifie"&&i.date===today).length,nMe=L.filter(i=>mine(i)&&i.statut==="planifie"&&i.date>=today).length;
   // group by day
   const groups=[];xs.forEach(i=>{const k=i.date||"";let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(i)});
   const body=xs.length?groups.map(g=>`<div class="day ${g.k===today?"now":""}">${g.k?esc(dlabel(g.k)):"Date à fixer"}${g.k&&g.k<today&&filt!=="terminees"?" <small>passée</small>":""}</div><div class="list">${g.items.map(card).join("")}</div>`).join("")
-    :`<div class="empty">${filt==="mes"?"Aucune inter prévue pour toi pour l'instant.":"Aucune inter ici."}</div>`;
+    :`<div class="empty">${filt==="mes"?"Aucune inter prévue pour toi pour l'instant. Le bureau t'affecte tes inters.":"Aucune inter ici."}</div>`;
   $("app").innerHTML=`<header><div class="wrap"><div class="brand"><img src="../suivi/icon-192.png" alt=""><div><b>ETHEREA Services</b><small>Planning techniciens</small></div><div class="sp"></div><button class="ico" id="rl" aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   ${lock?`<div class="me"><span class="av2">${esc(ini(moi))}</span><b style="font:700 17px Montserrat,sans-serif">Bonjour ${esc(moi)}</b></div>`:`<div class="me"><label for="me">Je suis</label><select id="me"><option value="">Choisir mon nom</option>${names.map(n=>`<option ${same(n,moi)?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`}
   <div class="today"><div class="k ${nToday?"hot":""}"><span>Inters aujourd'hui</span><b>${nToday}</b></div><div class="k ${nMe?"hot":""}"><span>${moi?"Mes inters à venir":"Planifiées"}</span><b>${moi?nMe:L.filter(F.avenir).length}</b></div></div></div></header>
