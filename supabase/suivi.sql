@@ -132,3 +132,8 @@ grant execute on function public.suivi_liste(text), public.suivi_inter_save(text
 -- Espace To do (migration suivi_todos, 11/12/2026) : table public.suivi_todos
 -- (titre, fait, fait_at), fonctions suivi_todo_save et suivi_todo_delete,
 -- et suivi_liste renvoie aussi les tâches ouvertes et celles faites depuis 30 jours.
+
+-- Vue techniciens (migration suivi_tech, 12/12/2026) : colonne private.suivi_config.tech_hash
+-- (code technicien distinct), private.suivi_tech_ok et public.suivi_tech_liste, qui ne renvoie
+-- que client, date, prestation, statut, notes et noms de l'équipe. Aucun prix, règlement,
+-- facture ni montant. Le code technicien n'ouvre pas l'app de gestion.
